@@ -1,0 +1,63 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Lightbox from "../components/Lightbox.astro";
+import "@fontsource/courier-prime/400.css";
+import "@fontsource/courier-prime/700.css";
+import "@fontsource/nanum-gothic-coding/400.css";
+import "@fontsource/nanum-gothic-coding/700.css";
+import "@fontsource/nanum-myeongjo/700.css";
+import "@fontsource/nanum-pen-script/400.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/paper.css";
+import "../styles/detail.css";
+import "../styles/motion.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      // 첫 페인트 전에 움직임 설정을 적용한다(motion-pref의 초기값).
+      (function () {
+        var off = false;
+        try {
+          off = localStorage.getItem("motion") === "off";
+        } catch (e) {}
+        if (!off && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) off = true;
+        var html = document.documentElement;
+        html.dataset.motion = off ? "off" : "on";
+        // fail-safe: 움직임 모듈(init.ts)이 2.5초 안에 준비되지 않으면 연출 전 상태로 숨은 내용을 그냥 보여 준다.
+        setTimeout(function () {
+          if (html.dataset.motionReady !== "1") {
+            html.dataset.motion = "off";
+            html.dataset.failsafe = ""; // 접힌 이력서 섹션도 펼쳐 보이게(paper.css)
+            var bodies = document.querySelectorAll(".fold-body");
+            for (var i = 0; i < bodies.length; i++) bodies[i].inert = false;
+          }
+        }, 2500);
+      })();
+    </script>
+    <noscript><style>.fold-body{grid-template-rows:1fr!important}</style></noscript>
+    <ClientRouter />
+  </head>
+  <body>
+    <slot />
+    <Lightbox />
+    <script>
+      import { setup } from "../lib/init";
+      setup();
+    </script>
+  </body>
+</html>

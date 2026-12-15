@@ -1,0 +1,41 @@
+:root {
+  /* 색: 토큰 6개 + 종이 경계선. 그 밖의 색은 이 값들의 color-mix로만 만든다. */
+  --desk: #3a332c;
+  --paper: #f4ecd8;
+  --ink: #2b2622;
+  --red: #b23a2a;
+  --hl: #f2c94c;
+  --mute: #6b5f4f; /* AA 대비(종이 위 약 5.6:1) — 6단계 평가 반영 */
+  --line: #d6c8ac;
+
+  --memo: color-mix(in srgb, var(--paper) 90%, var(--hl));
+  --shadow: color-mix(in srgb, var(--ink) 18%, transparent);
+  --shadow-deep: color-mix(in srgb, var(--ink) 70%, transparent);
+  --tape: color-mix(in srgb, var(--hl) 45%, transparent);
+  --margin-line: color-mix(in srgb, var(--red) 35%, transparent);
+
+  --font-mono: "Courier Prime", "Nanum Gothic Coding", monospace;
+  --font-serif: "Nanum Myeongjo", serif;
+  --font-hand: "Nanum Pen Script", cursive;
+
+  --fs-body: 20px;
+  --lh-body: 1.85;
+  --fs-h1: 72px;
+  --fs-sec: 26px;
+  --fs-sub: 22px;
+  --fs-card-title: 22px;
+  --fs-card: 18px;
+  --fs-detail-title: 46px;
+  --fs-small: 16px; /* 어떤 글자도 이보다 작게 쓰지 않는다 */
+  --sheet-max: 1000px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --fs-body: 18px;
+    --fs-h1: 48px;
+    --fs-sec: 22px;
+    --fs-sub: 20px;
+    --fs-detail-title: 32px;
+  }
+}

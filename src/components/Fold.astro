@@ -1,0 +1,32 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  count?: string;
+  open?: boolean;
+  /** 섹션 안에서 다시 접히는 하위 항목(05의 Q1~Q5) */
+  sub?: boolean;
+  /** 등장 연출(M5) 대상 여부 */
+  reveal?: boolean;
+}
+
+const { id, label, count, open = false, sub = false, reveal = false } = Astro.props;
+const bodyId = `${id}-body`;
+---
+
+<!-- 닫힌 본문도 HTML에 있다(hidden 아님). inert는 서버 HTML에 넣지 않고 src/lib/fold.ts의 initFolds가 붙인다. -->
+<section
+  class:list={["fold", { "fold--sub": sub, "is-open": open, rise: reveal }]}
+  data-fold
+  data-reveal={reveal ? "" : undefined}
+  id={id}
+>
+  <button type="button" class="fold-toggle" aria-expanded={open ? "true" : "false"} aria-controls={bodyId}>
+    <span class="arr" aria-hidden="true">▸</span>
+    <span class="lbl">{label}</span>
+    {count && <span class="cnt">{count}</span>}
+  </button>
+  <div id={bodyId} class="fold-body">
+    <div class="flap"><slot /></div>
+  </div>
+</section>

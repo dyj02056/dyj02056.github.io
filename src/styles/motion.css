@@ -1,0 +1,300 @@
+/*
+ * 움직임. "움직이기 전" 상태는 html[data-motion="on"]일 때만 적용한다.
+ * data-motion은 Base.astro의 인라인 스크립트가 첫 페인트 전에 붙이므로,
+ * JS가 꺼져 있거나(속성 없음) 움직임이 꺼져 있으면(off) paper.css의 최종 상태가 그대로 보인다.
+ * 스크립트(src/lib/*.ts)는 클래스만 붙인다: [data-reveal] → .is-on, .fold → .is-open, .line → --i.
+ */
+
+html[data-motion="on"] {
+  scroll-behavior: smooth;
+}
+
+/* M1 종이가 책상 위로 미끄러져 들어옴 (첫 로드만. 페이지 전환 뒤에는 data-nav가 붙고 M8이 대신한다) */
+html[data-motion="on"]:not([data-nav]) .sheet {
+  transform-origin: 50% 0;
+  animation: sheet-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(0.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* M2 타자: 커서 깜박임 + 글자마다 잉크 번짐 (.ink는 typewriter가 붙임) */
+html[data-motion="on"] .caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+html[data-motion="on"] .ink {
+  display: inline-block;
+  animation: strike 0.09s ease-out both;
+}
+
+@keyframes strike {
+  from {
+    opacity: 0;
+    filter: blur(0.6px);
+    transform: translateY(-2px) scale(1.15);
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* M3 형광펜이 좌→우로 */
+html[data-motion="on"] .mark {
+  transition: background-size 0.9s cubic-bezier(0.6, 0.1, 0.2, 1);
+}
+
+html[data-motion="on"] .mark[data-reveal]:not(.is-on) {
+  background-size: 0% 55%;
+}
+
+/* M4 빨간 펜 밑줄·화살표가 그려지고 손글씨 메모가 나타남 */
+html[data-motion="on"] .ul path {
+  transition: stroke-dashoffset 1s 0.3s cubic-bezier(0.6, 0.1, 0.2, 1);
+}
+
+html[data-motion="on"] .ul[data-reveal]:not(.is-on) path {
+  stroke-dashoffset: 400;
+}
+
+html[data-motion="on"] .note {
+  transition: opacity 0.6s 0.2s;
+}
+
+html[data-motion="on"] .note path {
+  transition: stroke-dashoffset 0.7s;
+}
+
+html[data-motion="on"] .note[data-reveal]:not(.is-on) {
+  opacity: 0;
+}
+
+html[data-motion="on"] .note[data-reveal]:not(.is-on) path {
+  stroke-dashoffset: 80;
+}
+
+/* M5 문단·카드가 아래에서 떠오르며 순차 등장 */
+html[data-motion="on"] .rise[data-reveal] {
+  transition:
+    opacity 0.7s,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html[data-motion="on"] .rise[data-reveal]:not(.is-on) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* M6 접힌 종이가 위쪽 경첩 기준으로 펼쳐짐, 줄이 하나씩 찍힘 */
+html[data-motion="on"] .fold-body {
+  transition: grid-template-rows 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-motion="on"] .flap {
+  transition:
+    transform 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.05),
+    opacity 0.4s;
+}
+
+html[data-motion="on"] .fold:not(.is-open) > .fold-body > .flap {
+  opacity: 0;
+  transform: rotateX(-75deg);
+}
+
+html[data-motion="on"] .fold.is-open > .fold-body > .flap > .line {
+  animation: typeline 0.5s both;
+  animation-delay: calc(var(--i, 0) * 120ms);
+}
+
+@keyframes typeline {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+html[data-motion="on"] .arr {
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+html[data-motion="on"] .lbl {
+  transition: color 0.2s;
+}
+
+/* M7 메모지: 등장 + 호버/포커스 시 펴지며 들리고 도장이 쾅 */
+html[data-motion="on"] .card {
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+    box-shadow 0.35s,
+    opacity 0.7s;
+}
+
+html[data-motion="on"]:not([data-back]) .card[data-reveal]:not(.is-on) {
+  opacity: 0;
+  transform: translateY(14px) rotate(var(--r, 0deg));
+}
+
+html[data-motion="on"] .stamp {
+  transition:
+    transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1),
+    opacity 0.2s;
+}
+
+html[data-motion="on"] .card[data-reveal]:not(.is-on) .stamp {
+  opacity: 0;
+  transform: rotate(-8deg) scale(2);
+}
+
+html[data-motion="on"] .card:hover .stamp,
+html[data-motion="on"] .card:focus-visible .stamp {
+  animation: stamp 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-8deg) scale(2);
+  }
+}
+
+/* M13 테이프로 붙인 사진이 왼→오로 드러남 */
+html[data-motion="on"] .photo {
+  transition:
+    clip-path 1s cubic-bezier(0.6, 0.1, 0.2, 1),
+    transform 0.4s;
+}
+
+html[data-motion="on"]:not([data-back]) .card[data-reveal]:not(.is-on) .photo {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* M11 목차 현재 위치 */
+html[data-motion="on"] .toc a {
+  transition:
+    background-color 0.3s,
+    color 0.2s;
+}
+
+/* M9 수치 막대가 차오름 */
+html[data-motion="on"] .bar-fill {
+  transition: transform 1.1s 0.2s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+
+html[data-motion="on"] .metric[data-reveal]:not(.is-on) .bar-fill {
+  transform: scaleX(0);
+}
+
+/* M13 테이프로 붙인 사진·구조도가 왼→오로 드러남 (Photo의 data-reveal).
+   관찰 대상(figure)이 아니라 안의 그림을 자른다: 대상 자체를 clip-path로 가리면
+   교차 영역이 0이 되어 등장도, 지연 로딩도 일어나지 않는다. 테이프(::after)와 종이 테두리는 먼저 보인다. */
+html[data-motion="on"] .photo[data-reveal] img {
+  transition: clip-path 1.1s cubic-bezier(0.6, 0.1, 0.2, 1);
+}
+
+html[data-motion="on"] .photo[data-reveal]:not(.is-on) img {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* M14 확대 보기가 살짝 커지며 나타남 */
+html[data-motion="on"] .lightbox[open] {
+  animation: lb-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html[data-motion="on"] .lightbox[open]::backdrop {
+  animation: lb-fade 0.3s ease-out;
+}
+
+@keyframes lb-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) rotate(-0.6deg);
+  }
+}
+
+@keyframes lb-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* M8 페이지 전환: 새 원고가 아래에서 기울어진 채 올라와 펴지고, 이전 화면은 살짝 어두워진다.
+   M12 뒤로 가기(html[data-back])는 반대: 지금 원고가 아래로 내려가고, 밑의 원고가 밝아진다. */
+html[data-motion="on"]::view-transition-old(root) {
+  animation: vt-dim 0.5s ease-in both;
+}
+
+html[data-motion="on"]::view-transition-new(root) {
+  transform-origin: 50% 100%;
+  animation: vt-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+html[data-motion="on"][data-back]::view-transition-old(root) {
+  z-index: 1;
+  transform-origin: 50% 100%;
+  animation: vt-drop 0.5s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+}
+
+html[data-motion="on"][data-back]::view-transition-new(root) {
+  animation: vt-dim 0.5s ease-out reverse both;
+}
+
+@keyframes vt-rise {
+  from {
+    transform: translateY(60vh) rotate(2deg);
+  }
+}
+
+@keyframes vt-drop {
+  to {
+    transform: translateY(70vh) rotate(2deg);
+  }
+}
+
+@keyframes vt-dim {
+  to {
+    filter: brightness(0.55);
+  }
+}
+
+/* 움직임 끄기 / reduced-motion: 애니메이션·트랜지션 없이 최종 상태 */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after,
+html[data-motion="off"]::view-transition-group(*),
+html[data-motion="off"]::view-transition-old(*),
+html[data-motion="off"]::view-transition-new(*) {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,15 @@
+---
+/** 여백의 손글씨 메모 + 화살표. .is-on이 붙으면 화살표가 그려지고 글씨가 나타난다(M4). */
+interface Props {
+  side: "left" | "right";
+}
+
+const { side } = Astro.props;
+---
+
+<span class:list={["note", `note--${side}`]} data-reveal>
+  <svg width="40" height="20" aria-hidden="true" focusable="false"
+    ><path d="M40 4 C25 2,12 8,2 16 M2 16 l7 -1 M2 16 l1 -7"></path></svg
+  >
+  <span class="note-text"><slot /></span>
+</span>

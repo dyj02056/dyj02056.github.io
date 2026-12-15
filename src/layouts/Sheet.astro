@@ -1,0 +1,24 @@
+---
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  /** 머리줄 왼쪽, 예: ~/resume.md — 정성원 */
+  left: string;
+  /** 머리줄 오른쪽, 예: draft v4.5 */
+  right: string;
+}
+
+const { title, description, left, right } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="desk">
+    <main class="sheet">
+      <header class="head"><span>{left}</span><span>{right}</span></header>
+      <slot />
+    </main>
+  </div>
+  <slot name="aside" />
+</Base>

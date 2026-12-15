@@ -1,0 +1,26 @@
+---
+/* 상세 하단 화면 갤러리: 2열(모바일 1열), 손글씨 캡션 "↑ 설명". 비어 있으면 아무것도 그리지 않는다. */
+import type { ImageMetadata } from "astro";
+import Photo from "./Photo.astro";
+
+interface Props {
+  shots: { src: ImageMetadata; caption: string }[];
+}
+
+const { shots } = Astro.props;
+---
+
+{
+  shots.length > 0 && (
+    <section class="gallery" aria-labelledby="shots-title">
+      <h2 id="shots-title">화면</h2>
+      <ul class="shots">
+        {shots.map((s) => (
+          <li>
+            <Photo src={s.src} alt={s.caption} caption={`↑ ${s.caption}`} zoomable />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

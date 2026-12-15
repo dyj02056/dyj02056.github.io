@@ -1,0 +1,35 @@
+---
+/**
+ * RESULT 수치 한 줄(M9).
+ * ratio가 있으면 막대가 --w만큼 차오르고(.is-on), 없으면 숫자가 카운트업된다(data-count → src/lib/countup.ts).
+ * HTML에는 항상 최종 값이 들어 있다(JS가 없거나 움직임이 꺼져도 그대로 보임).
+ */
+interface Props {
+  label: string;
+  value: string;
+  ratio?: number;
+}
+
+const { label, value, ratio } = Astro.props;
+const hasBar = typeof ratio === "number";
+---
+
+<li class:list={["metric", { "metric--bar": hasBar }]} data-reveal>
+  <span class="metric-label">{label}</span>
+  {
+    hasBar ? (
+      <span class="metric-value">{value}</span>
+    ) : (
+      <span class="metric-value" data-count={value}>
+        {value}
+      </span>
+    )
+  }
+  {
+    hasBar && (
+      <span class="bar" style={`--w:${ratio}`} aria-hidden="true">
+        <span class="bar-fill" />
+      </span>
+    )
+  }
+</li>

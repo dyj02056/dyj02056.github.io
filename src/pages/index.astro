@@ -1,0 +1,187 @@
+---
+import { getCollection } from "astro:content";
+import Sheet from "../layouts/Sheet.astro";
+import Fold from "../components/Fold.astro";
+import Mark from "../components/Mark.astro";
+import MarginNote from "../components/MarginNote.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import Rich from "../components/Rich.astro";
+import Toc from "../components/Toc.astro";
+import MotionToggle from "../components/MotionToggle.astro";
+import { profile, sections, skills, studyNotes, type Item } from "../data/resume";
+import { tiltFor } from "../lib/tilt";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+
+// 이력서에 GitHub 주소가 있는 저장소 이름 → 주소 (skills 증거 칸의 링크)
+const repoLinks: Record<string, string> = Object.fromEntries(
+  projects.flatMap((p) =>
+    p.data.links
+      .filter((l) => l.href.startsWith("https://github.com/"))
+      .map((l) => [l.href.split("/").pop()!, l.href]),
+  ),
+);
+
+const byId = (id: string) => sections.find((s) => s.id === id)!;
+const plain = sections.filter((s) => ["01", "02", "03", "04"].includes(s.id));
+const intro05 = byId("05");
+const sec06 = byId("06");
+
+const STRENGTH = /^강점 [①②③]/;
+const LABELLED = /^(.{1,30}?) — (.+)$/;
+
+/** Q 항목 본문을 블록 목록으로: 첫 줄(굵게), 강점 ①②③ 카드 묶음, 나머지 줄 */
+type Block =
+  | { kind: "line"; label?: string; text: string }
+  | { kind: "strengths"; cards: { title: string; text: string }[] };
+
+function blocks(item: Item): Block[] {
+  const out: Block[] = [];
+  for (const line of item.lines.slice(1)) {
+    const m = line.match(LABELLED);
+    const cut = line.indexOf(" — ");
+    if (STRENGTH.test(line) && cut > 0) {
+      const last = out.at(-1);
+      const card = { title: line.slice(0, cut), text: line.slice(cut + 3) };
+      if (last?.kind === "strengths") last.cards.push(card);
+      else out.push({ kind: "strengths", cards: [card] });
+    } else if (m) {
+      out.push({ kind: "line", label: m[1], text: m[2] });
+    } else {
+      out.push({ kind: "line", text: line });
+    }
+  }
+  return out;
+}
+
+const qId = (heading: string) => heading.split(" ")[0].toLowerCase();
+
+const toc = [
+  ...sections.map((s) => ({ id: s.key, num: s.id, label: s.title })),
+  { id: "projects", num: "07", label: "projects" },
+];
+---
+
+<Sheet title="정성원 — 신입 개발자 원고" description={profile.intro} left="~/resume.md — 정성원" right="draft v4.5">
+  <!-- data-sequence: 이 안의 [data-reveal]은 타자 시퀀스(init.ts runHero)가 차례로 켠다 -->
+  <div class="hero" data-sequence>
+    <p class="cmd"><span class="p">$</span> <span id="cmd">whoami</span></p>
+    <h1><span id="name">{profile.name}</span><span class="caret" aria-hidden="true"></span></h1>
+    <p class="tagline">&gt; <Mark>AI와 보안</Mark> 문제를 해결하는 {profile.tagline}</p>
+    <MarginNote side="right">{profile.marginNote}</MarginNote>
+  </div>
+
+  {
+    plain.map((s) => (
+      <Fold id={s.key} label={`// ${s.id} ${s.title}`} count={s.summary} reveal>
+        {s.items.map((it) => (
+          <div class="item line">
+            <p class="item-head">
+              {it.heading}
+              {it.meta && <span class="meta"> · {it.meta}</span>}
+            </p>
+            {it.lines.map((l) => (
+              <p>
+                <Rich text={l} autolink />
+              </p>
+            ))}
+          </div>
+        ))}
+      </Fold>
+    ))
+  }
+
+  <Fold id={intro05.key} label={`// ${intro05.id} ${intro05.title}`} count={intro05.summary} reveal>
+    {
+      intro05.items.map((it) => (
+        <Fold id={qId(it.heading)} label={it.heading} sub>
+          <p class="line lead">
+            <Rich text={it.lines[0]} marks={it.emphasis} />
+          </p>
+          {it.meta && (
+            <p class="line">
+              <span class="meta">{it.meta}</span>
+            </p>
+          )}
+          {blocks(it).map((b) =>
+            b.kind === "strengths" ? (
+              <div class="line strengths">
+                {b.cards.map((c, i) => (
+                  <div class="strength" style={`--r:${tiltFor(i) / 2}deg`}>
+                    <p class="strength-title">{c.title}</p>
+                    <p>
+                      <Rich text={c.text} marks={it.emphasis} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p class="line">
+                {b.label && <span class="lbl-inline">{b.label} — </span>}
+                <Rich text={b.text} marks={it.emphasis} />
+              </p>
+            ),
+          )}
+        </Fold>
+      ))
+    }
+  </Fold>
+
+  <Fold id={sec06.key} label={`// ${sec06.id} ${sec06.title}`} count={sec06.summary} reveal>
+    <p class="line">{sec06.items[0].lines[0]}</p>
+    <div class="line">
+      <table class="skills">
+        <caption class="meta" style="caption-side: bottom; text-align: left; padding-top: 6px;">강도: 강 · 중 · 중~약</caption>
+        <thead>
+          <tr><th scope="col">영역</th><th scope="col">기술</th><th scope="col">증거 저장소</th><th scope="col">강도</th></tr>
+        </thead>
+        <tbody>
+          {
+            skills.map((k) => (
+              <tr>
+                <td data-label="영역">{k.area}</td>
+                <td data-label="기술">{k.tech}</td>
+                <td data-label="증거">
+                  <Rich text={k.evidence} links={repoLinks} />
+                </td>
+                <td data-label="강도">{k.strength === "강" ? <Mark>강</Mark> : k.strength}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <h3 class="line sub-title">// 06-2 study notes</h3>
+    <p class="line">{sec06.items[1].lines[0]}</p>
+    <ul class="line notes">
+      {
+        studyNotes.map((n) => (
+          <li>
+            <a href={n.href} rel="noopener">{n.title}</a>
+            <span class="desc">{n.desc}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Fold>
+
+  <section class="projects" id="projects" aria-labelledby="projects-title">
+    <h2 class="sec-title" id="projects-title">// 07 projects <span class="cnt">메모지를 눌러 보세요</span></h2>
+    <div class="cards">
+      {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+    </div>
+  </section>
+
+  <footer class="end">
+    <p><span class="p">$</span> _</p>
+    <p class="contact">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      <a href={profile.github}>{profile.github.replace("https://", "")}</a>
+    </p>
+  </footer>
+
+  <div class="rail" slot="aside">
+    <Toc items={toc} />
+    <MotionToggle />
+  </div>
+</Sheet>

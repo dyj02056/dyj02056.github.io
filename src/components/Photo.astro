@@ -1,0 +1,78 @@
+---
+/*
+ * 테이프로 붙인 사진(M13). <Picture>로 AVIF·WebP를 내보내고, 테이프는 .photo::after.
+ * reveal이면 data-reveal → .is-on으로 안의 그림이 왼→오로 드러난다(motion.css).
+ *   관찰 대상(figure) 자체가 아니라 안의 그림을 자른다: 대상을 자르면 교차 영역이 0이라 IO가 안 울린다.
+ * zoomable이면 그림을 <button class="photo-zoom">으로 감싸고, 확대용 큰 폭 WebP 1장(R9)을 data-full에 둔다.
+ * 링크(메모지) 안에서는 버튼을 넣을 수 없으므로 zoomable을 쓰지 않는다.
+ */
+import type { ImageMetadata } from "astro";
+import { getImage, Picture } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** 기울기(도). 없으면 CSS 기본값 */
+  tilt?: number;
+  zoomable?: boolean;
+  widths?: number[];
+  sizes?: string;
+  caption?: string;
+  reveal?: boolean;
+  eager?: boolean;
+  class?: string;
+}
+
+const FULL_WIDTH = 1800;
+
+const {
+  src,
+  alt,
+  tilt,
+  zoomable = false,
+  widths = [480, 960],
+  sizes = "(max-width: 760px) 90vw, 420px",
+  caption,
+  reveal = true,
+  eager = false,
+  class: cls,
+} = Astro.props;
+
+// 원본보다 큰 폭은 만들지 않는다(§4: 원본 폭 이하).
+const fit = [...new Set(widths.map((w) => Math.min(w, src.width)))];
+const full = zoomable ? await getImage({ src, width: Math.min(FULL_WIDTH, src.width), format: "webp" }) : undefined;
+const style = tilt === undefined ? undefined : `--pr:${tilt}deg`;
+const loading = eager ? "eager" : "lazy";
+const fetchpriority = eager ? "high" : undefined;
+---
+
+<figure class:list={["photo", cls]} style={style} data-reveal={reveal ? "" : undefined}>
+  {
+    full ? (
+      <button type="button" class="photo-zoom" data-full={full.src} aria-label={`${alt} 크게 보기`}>
+        <Picture
+          src={src}
+          alt={alt}
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          widths={fit}
+          sizes={sizes}
+          loading={loading}
+          fetchpriority={fetchpriority}
+        />
+      </button>
+    ) : (
+      <Picture
+        src={src}
+        alt={alt}
+        formats={["avif", "webp"]}
+        fallbackFormat="webp"
+        widths={fit}
+        sizes={sizes}
+        loading={loading}
+        fetchpriority={fetchpriority}
+      />
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

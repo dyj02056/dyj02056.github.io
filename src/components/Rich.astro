@@ -1,0 +1,12 @@
+---
+import Mark from "./Mark.astro";
+import { segment, type SegmentOptions } from "../lib/segments";
+
+/** 한 줄의 글에 형광펜(marks)·링크(links, autolink)를 입힌다. 글은 항상 {} 이스케이프로 출력. */
+type Props = SegmentOptions & { text: string };
+
+const { text, ...opts } = Astro.props;
+const segs = segment(text, opts);
+---
+
+{segs.map((s) => (s.kind === "mark" ? <Mark>{s.text}</Mark> : s.kind === "link" ? <a href={s.href}>{s.text}</a> : s.text))}
