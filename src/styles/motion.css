@@ -233,42 +233,101 @@ html[data-motion="on"] .lightbox[open]::backdrop {
   }
 }
 
-/* M8 페이지 전환: 새 원고가 아래에서 기울어진 채 올라와 펴지고, 이전 화면은 살짝 어두워진다.
-   M12 뒤로 가기(html[data-back])는 반대: 지금 원고가 아래로 내려가고, 밑의 원고가 밝아진다. */
+/* M8 페이지 전환: 하나의 차분한 원고 넘김. 이전 원고는 빨리 흐려지고(겹쳐 비치지 않게),
+   새 원고는 살짝 올라오며 또렷해진다. 기울기·큰 이동은 글자 가장자리를 거칠게 해서 쓰지 않는다.
+   M12 뒤로 가기(html[data-back])는 반대로 지금 원고가 살짝 내려가며 흐려진다. */
 html[data-motion="on"]::view-transition-old(root) {
-  animation: vt-dim 0.5s ease-in both;
+  animation: vt-out 0.12s ease-in both;
 }
 
 html[data-motion="on"]::view-transition-new(root) {
-  transform-origin: 50% 100%;
-  animation: vt-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: vt-in 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 html[data-motion="on"][data-back]::view-transition-old(root) {
-  z-index: 1;
-  transform-origin: 50% 100%;
-  animation: vt-drop 0.5s cubic-bezier(0.5, 0, 0.8, 0.4) both;
+  animation: vt-out-down 0.14s ease-in both;
 }
 
 html[data-motion="on"][data-back]::view-transition-new(root) {
-  animation: vt-dim 0.5s ease-out reverse both;
+  animation: vt-fade-in 0.3s ease-out 0.08s both;
 }
 
-@keyframes vt-rise {
+/* 메모지 사진 ↔ 대표 사진: 비율을 지킨 채(잘라 맞춤) 원고와 같은 시간·곡선으로 옮긴다 */
+.shot-slot {
+  view-transition-class: shot;
+}
+
+html[data-motion="on"]::view-transition-group(*.shot) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html[data-motion="on"]::view-transition-old(*.shot),
+html[data-motion="on"]::view-transition-new(*.shot) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+/* 두 사진을 겹쳐 바꾸면 해상도가 달라 글자·숫자가 이중으로 보인다: 선명한 새 사진 하나만 옮긴다 */
+html[data-motion="on"]::view-transition-old(*.shot):not(:only-child) {
+  animation: none;
+  opacity: 0;
+}
+
+html[data-motion="on"]::view-transition-new(*.shot):not(:only-child) {
+  animation: none;
+}
+
+@keyframes vt-in {
   from {
-    transform: translateY(60vh) rotate(2deg);
+    opacity: 0;
+    transform: translateY(24px);
   }
 }
 
-@keyframes vt-drop {
+@keyframes vt-out {
   to {
-    transform: translateY(70vh) rotate(2deg);
+    opacity: 0;
   }
 }
 
-@keyframes vt-dim {
+@keyframes vt-out-down {
   to {
-    filter: brightness(0.55);
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 상세 머리 부분: 원고를 한 줄씩 짚듯 위에서부터 차례로 떠오른다 (대표 사진은 전환이 옮기므로 제외) */
+html[data-motion="on"] .back,
+html[data-motion="on"] .detail-head > * {
+  animation: line-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+html[data-motion="on"] .detail-head > :nth-child(1) {
+  animation-delay: 0.06s;
+}
+html[data-motion="on"] .detail-head > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+html[data-motion="on"] .detail-head > :nth-child(3) {
+  animation-delay: 0.18s;
+}
+html[data-motion="on"] .detail-head > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 

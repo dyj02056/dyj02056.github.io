@@ -131,6 +131,30 @@ test.describe("사진", () => {
     expect(name).toBe("shot-wifi-traffic");
   });
 
+  test("제목은 전환 이름이 없다(글자를 늘려 잇지 않음)", async ({ page }) => {
+    await page.goto("/");
+    const cardNames = await page.locator(".card-title").evaluateAll((els) => els.map((e) => getComputedStyle(e).viewTransitionName));
+    expect(new Set(cardNames)).toEqual(new Set(["none"]));
+    await page.goto("/projects/wifi-traffic/");
+    expect(await page.locator(".detail-title").evaluate((e) => getComputedStyle(e).viewTransitionName)).toBe("none");
+  });
+
+  test("메모지 → 상세: 머리 부분이 1초 안에 차례로 다 보인다", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForSelector('html[data-motion-ready="1"]');
+    const link = page.locator('a.card[href="/projects/login-watchdog/"]');
+    await link.scrollIntoViewIfNeeded();
+    await expect.poll(() => link.evaluate((el) => +getComputedStyle(el).opacity)).toBeGreaterThan(0.9);
+    await link.click();
+    await page.waitForURL("**/projects/login-watchdog/");
+    const sel = [".back", ".detail-title", ".detail-meta", ".detail-sub", ".tags"];
+    for (const s of sel) {
+      await expect
+        .poll(() => page.locator(s).first().evaluate((el) => +getComputedStyle(el).opacity), { timeout: 1000 })
+        .toBeGreaterThan(0.99);
+    }
+  });
+
   test("사이트 전체(메인+상세 7장)의 고유 이미지 원본 ≥ 18 (스크린샷 11 + 구조도 7)", async ({ page }) => {
     const keys = new Set<string>();
     for (const path of ["/", ...slugs.map((s) => `/projects/${s}/`)]) {

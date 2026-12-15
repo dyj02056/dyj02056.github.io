@@ -27,7 +27,7 @@ const num = String(d.order).padStart(2, "0");
       reveal={false}
     />
   </div>
-  <h3 class="card-title" transition:name={`title-${slug}`}><span class="num">{num}</span>{d.title}</h3>
+  <h3 class="card-title"><span class="num">{num}</span>{d.title}</h3>
   <span class="card-meta">{d.period} · {d.team} · {d.role}</span>
   <span class="card-sub">{d.subtitle}</span>
   <span class="card-hl"><Mark>{d.highlight}</Mark></span>
