@@ -1,17 +1,15 @@
 ---
 import { getCollection } from "astro:content";
-import Sheet from "../layouts/Sheet.astro";
+import Shell from "../layouts/Shell.astro";
 import Fold from "../components/Fold.astro";
 import Mark from "../components/Mark.astro";
-import MarginNote from "../components/MarginNote.astro";
-import ProjectCard from "../components/ProjectCard.astro";
+import AppIcon from "../components/AppIcon.astro";
 import Rich from "../components/Rich.astro";
 import Toc from "../components/Toc.astro";
-import MotionToggle from "../components/MotionToggle.astro";
 import { profile, sections, skills, studyNotes, type Item } from "../data/resume";
-import { tiltFor } from "../lib/tilt";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const titleOf = (slug: string) => projects.find((p) => p.id === slug)!.data.title;
 
 // 이력서에 GitHub 주소가 있는 저장소 이름 → 주소 (skills 증거 칸의 링크)
 const repoLinks: Record<string, string> = Object.fromEntries(
@@ -30,7 +28,7 @@ const sec06 = byId("06");
 const STRENGTH = /^강점 [①②③]/;
 const LABELLED = /^(.{1,30}?) — (.+)$/;
 
-/** Q 항목 본문을 블록 목록으로: 첫 줄(굵게), 강점 ①②③ 카드 묶음, 나머지 줄 */
+/** Q 항목 본문을 블록 목록으로: 강점 ①②③ 카드 묶음, 나머지 줄 */
 type Block =
   | { kind: "line"; label?: string; text: string }
   | { kind: "strengths"; cards: { title: string; text: string }[] };
@@ -56,82 +54,126 @@ function blocks(item: Item): Block[] {
 
 const qId = (heading: string) => heading.split(" ")[0].toLowerCase();
 
-const toc = [
-  ...sections.map((s) => ({ id: s.key, num: s.id, label: s.title })),
-  { id: "projects", num: "07", label: "projects" },
+// ④ 강점: Q2의 강점 ①②③. 제목 "강점 ① 실행력 (켜지는 때)"에서 괄호 앞만 제목으로, 괄호 안은 보조 글로.
+const q2 = intro05.items.find((it) => it.heading.startsWith("Q2"))!;
+const q4 = intro05.items.find((it) => it.heading.startsWith("Q4"))!;
+const strengths = blocks(q2)
+  .flatMap((b) => (b.kind === "strengths" ? b.cards : []))
+  .map((c) => {
+    const m = c.title.match(/^강점 ([①②③]) (.+?)(?: \((.+)\))?$/);
+    return { num: m?.[1] ?? "", title: m?.[2] ?? c.title, when: m?.[3], text: c.text };
+  });
+
+// ② 숫자 근거 띠
+const proofs = [
+  { value: "964", label: "테스트 통과", slug: "ai-input-protection-gateway" },
+  { value: "2.7초", label: "공격 탐지→차단 중앙값", slug: "login-watchdog" },
+  { value: "+11.6%p", label: "Text-to-SQL 정확도", slug: "local-llm-build" },
+  { value: "94,166행", label: "전국 와이파이 채점", slug: "wifi-traffic" },
 ];
+
+const toc = [
+  { id: "projects", num: "01", label: "프로젝트" },
+  { id: "strengths", num: "02", label: "강점" },
+  { id: "skills", num: "03", label: "기술" },
+  { id: "resume", num: "04", label: "이력" },
+  { id: "contact", num: "05", label: "연락" },
+];
+const [line1, accent, rest] = profile.headline;
 ---
 
-<Sheet title="정성원 — 신입 개발자 원고" description={profile.intro} left="~/resume.md — 정성원" right="draft v4.5">
-  <!-- data-sequence: 이 안의 [data-reveal]은 타자 시퀀스(init.ts runHero)가 차례로 켠다 -->
-  <div class="hero" data-sequence>
-    <p class="cmd"><span class="p">$</span> <span id="cmd">whoami</span></p>
-    <h1><span id="name">{profile.name}</span><span class="caret" aria-hidden="true"></span></h1>
-    <p class="tagline">&gt; <Mark>AI와 보안</Mark> 문제를 해결하는 {profile.tagline}</p>
-    <MarginNote side="right">{profile.marginNote}</MarginNote>
-  </div>
+<Shell title="정성원 — AI·보안 신입 개발자 포트폴리오" description={profile.intro}>
+  <!-- data-sequence: 이 안의 [data-reveal]과 #typed는 첫 화면 시퀀스(init.ts runHero)가 차례로 켠다 -->
+  <section class="hero glass" data-sequence aria-labelledby="headline">
+    <p class="hero-cmd mono" aria-hidden="true"><span class="prompt">$</span> whoami · {profile.name}</p>
+    <h1 class="headline" id="headline">
+      <span class="hl-line" data-reveal>{line1}</span>{" "}
+      <span class="hl-line" data-reveal><Mark>{accent}</Mark>{rest}</span>
+    </h1>
+    <p class="comment mono">
+      <span class="slashes" aria-hidden="true">//</span>
+      <span class="sr-only">{profile.comment}</span>
+      <span id="typed" aria-hidden="true">{profile.comment}</span><span class="caret" aria-hidden="true"></span>
+    </p>
+    <div class="cta" data-reveal>
+      <a class="btn btn--primary" href="#projects">프로젝트 {projects.length}개 바로 열어보기 <span aria-hidden="true">↓</span></a>
+      <a class="btn" href={profile.github} rel="noopener">GitHub에서 코드 확인하기</a>
+    </div>
+  </section>
 
-  {
-    plain.map((s) => (
-      <Fold id={s.key} label={`// ${s.id} ${s.title}`} count={s.summary} reveal>
-        {s.items.map((it) => (
-          <div class="item line">
-            <p class="item-head">
-              {it.heading}
-              {it.meta && <span class="meta"> · {it.meta}</span>}
+  <section class="proof" aria-label="숫자로 보는 결과">
+    <ul class="proof-list">
+      {
+        proofs.map((p) => (
+          <li>
+            <a
+              class="proof-tile glass"
+              href={`/projects/${p.slug}/`}
+              data-window-open={p.slug}
+              data-title={titleOf(p.slug)}
+              data-reveal
+            >
+              <span class="proof-value mono" data-count={p.value}>
+                {p.value}
+              </span>
+              <span class="proof-label">{p.label}</span>
+              <span class="proof-src">{titleOf(p.slug).split(/ — | · /)[0]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="desktop glass" id="projects" aria-labelledby="projects-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="projects-title">프로젝트</h2>
+      <p class="sec-hint">아이콘을 누르면 프로그램 창이 열립니다</p>
+    </div>
+    <div class="filters" role="group" aria-label="분야로 고르기">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-filter="ai" aria-pressed="false">AI·LLM</button>
+      <button type="button" class="chip" data-filter="security" aria-pressed="false">보안</button>
+    </div>
+    <div class="apps" data-apps>
+      {projects.map((p) => <AppIcon project={p} />)}
+    </div>
+  </section>
+
+  <section class="strengths" id="strengths" aria-labelledby="strengths-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="strengths-title">코드는 AI와 함께 쓰고,<br />무엇을 만들지와 맞는지는 제가 정합니다</h2>
+      <p class="sec-lead"><Rich text={q4.lines[0]} /></p>
+    </div>
+    <ul class="strength-list">
+      {
+        strengths.map((s) => (
+          <li class="strength glass" data-reveal>
+            <p class="strength-num mono" aria-hidden="true">
+              {s.num}
             </p>
-            {it.lines.map((l) => (
-              <p>
-                <Rich text={l} autolink />
-              </p>
-            ))}
-          </div>
-        ))}
-      </Fold>
-    ))
-  }
-
-  <Fold id={intro05.key} label={`// ${intro05.id} ${intro05.title}`} count={intro05.summary} reveal>
-    {
-      intro05.items.map((it) => (
-        <Fold id={qId(it.heading)} label={it.heading} sub>
-          <p class="line lead">
-            <Rich text={it.lines[0]} marks={it.emphasis} />
-          </p>
-          {it.meta && (
-            <p class="line">
-              <span class="meta">{it.meta}</span>
+            <h3 class="strength-title">
+              <span class="sr-only">강점 {s.num} </span>
+              {s.title}
+            </h3>
+            {s.when && <p class="strength-when">{s.when}</p>}
+            <p class="strength-text">
+              <Rich text={s.text} marks={q2.emphasis} />
             </p>
-          )}
-          {blocks(it).map((b) =>
-            b.kind === "strengths" ? (
-              <div class="line strengths">
-                {b.cards.map((c, i) => (
-                  <div class="strength" style={`--r:${tiltFor(i) / 2}deg`}>
-                    <p class="strength-title">{c.title}</p>
-                    <p>
-                      <Rich text={c.text} marks={it.emphasis} />
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p class="line">
-                {b.label && <span class="lbl-inline">{b.label} — </span>}
-                <Rich text={b.text} marks={it.emphasis} />
-              </p>
-            ),
-          )}
-        </Fold>
-      ))
-    }
-  </Fold>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 
-  <Fold id={sec06.key} label={`// ${sec06.id} ${sec06.title}`} count={sec06.summary} reveal>
-    <p class="line">{sec06.items[0].lines[0]}</p>
-    <div class="line">
+  <section class="skills-sec glass" id="skills" aria-labelledby="skills-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="skills-title">기술과 증거</h2>
+      <p class="sec-lead">{sec06.items[0].lines[0]}</p>
+    </div>
+    <div class="table-wrap">
       <table class="skills">
-        <caption class="meta" style="caption-side: bottom; text-align: left; padding-top: 6px;">강도: 강 · 중 · 중~약</caption>
+        <caption class="sr-only">기술별 증거 저장소와 강도</caption>
         <thead>
           <tr><th scope="col">영역</th><th scope="col">기술</th><th scope="col">증거 저장소</th><th scope="col">강도</th></tr>
         </thead>
@@ -144,16 +186,18 @@ const toc = [
                 <td data-label="증거">
                   <Rich text={k.evidence} links={repoLinks} />
                 </td>
-                <td data-label="강도">{k.strength === "강" ? <Mark>강</Mark> : k.strength}</td>
+                <td data-label="강도">
+                  <span class:list={["lvl", { "lvl--strong": k.strength === "강" }]}>{k.strength}</span>
+                </td>
               </tr>
             ))
           }
         </tbody>
       </table>
     </div>
-    <h3 class="line sub-title">// 06-2 study notes</h3>
-    <p class="line">{sec06.items[1].lines[0]}</p>
-    <ul class="line notes">
+    <h3 class="sub-title">학습 정리</h3>
+    <p>{sec06.items[1].lines[0]}</p>
+    <ul class="notes">
       {
         studyNotes.map((n) => (
           <li>
@@ -163,25 +207,96 @@ const toc = [
         ))
       }
     </ul>
-  </Fold>
+  </section>
 
-  <section class="projects" id="projects" aria-labelledby="projects-title">
-    <h2 class="sec-title" id="projects-title">// 07 projects <span class="cnt">메모지를 눌러 보세요</span></h2>
-    <div class="cards">
-      {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+  <section class="drawer" id="resume" aria-labelledby="resume-title">
+    <div class="sec-head">
+      <h2 class="sec-title" id="resume-title">이력 서랍</h2>
+      <p class="sec-hint">궁금한 칸만 열어 보세요</p>
+    </div>
+    {
+      plain.map((s) => (
+        <Fold id={s.key} label={`// ${s.id} ${s.title}`} count={s.summary}>
+          {s.items.map((it) => (
+            <div class="item line">
+              <p class="item-head">
+                {it.heading}
+                {it.meta && <span class="meta"> · {it.meta}</span>}
+              </p>
+              {it.lines.map((l) => (
+                <p>
+                  <Rich text={l} autolink />
+                </p>
+              ))}
+            </div>
+          ))}
+        </Fold>
+      ))
+    }
+    <Fold id={intro05.key} label={`// ${intro05.id} ${intro05.title}`} count={intro05.summary}>
+      {
+        intro05.items.map((it) => (
+          <Fold id={qId(it.heading)} label={it.heading} sub>
+            <p class="line lead">
+              <Rich text={it.lines[0]} marks={it.emphasis} />
+            </p>
+            {it.meta && (
+              <p class="line">
+                <span class="meta">{it.meta}</span>
+              </p>
+            )}
+            {blocks(it).map((b) =>
+              b.kind === "strengths" ? (
+                <div class="line q-strengths">
+                  {b.cards.map((c) => (
+                    <div class="q-strength">
+                      <p class="q-strength-title">{c.title}</p>
+                      <p>
+                        <Rich text={c.text} marks={it.emphasis} />
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p class="line">
+                  {b.label && <span class="lbl-inline">{b.label} — </span>}
+                  <Rich text={b.text} marks={it.emphasis} />
+                </p>
+              ),
+            )}
+          </Fold>
+        ))
+      }
+    </Fold>
+  </section>
+
+  <section class="contact glass" id="contact" aria-labelledby="contact-title">
+    <p class="comment mono"><span class="slashes" aria-hidden="true">//</span> 다음 문제를 함께 풀 팀을 찾고 있습니다</p>
+    <h2 class="sec-title" id="contact-title">연락하기</h2>
+    <div class="cta">
+      <a class="btn btn--primary" href={`mailto:${profile.email}`}>메일 보내기 <span class="btn-sub">{profile.email}</span></a>
+      <a class="btn" href={profile.github} rel="noopener">GitHub <span class="btn-sub">{profile.github.replace("https://", "")}</span></a>
     </div>
   </section>
 
-  <footer class="end">
-    <p><span class="p">$</span> _</p>
-    <p class="contact">
-      <a href={`mailto:${profile.email}`}>{profile.email}</a>
-      <a href={profile.github}>{profile.github.replace("https://", "")}</a>
-    </p>
-  </footer>
-
-  <div class="rail" slot="aside">
-    <Toc items={toc} />
-    <MotionToggle />
-  </div>
-</Sheet>
+  <Fragment slot="after">
+    <nav class="dock glass" aria-label="빠른 연락">
+      <a class="dock-btn" href={`mailto:${profile.email}`}>메일 보내기</a>
+      <a class="dock-btn" href={profile.github} rel="noopener">GitHub</a>
+    </nav>
+    <div class="rail">
+      <Toc items={toc} />
+    </div>
+    <dialog id="app-window" class="window window--dialog" aria-label="프로젝트 창">
+      <div class="window-panel">
+        <div class="titlebar" data-window-drag>
+          <button type="button" class="dot dot--close" data-window-close aria-label="창 닫기"></button>
+          <span class="dot dot--min" aria-hidden="true"></span>
+          <span class="dot dot--max" aria-hidden="true"></span>
+          <p class="win-title mono" id="win-title">project.app</p>
+        </div>
+        <div class="window-body" data-window-slot tabindex="-1"></div>
+      </div>
+    </dialog>
+  </Fragment>
+</Shell>

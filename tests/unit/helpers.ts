@@ -50,7 +50,5 @@ export function resetMotionDom(): void {
   localStorage.clear();
   delete document.documentElement.dataset.motion;
   delete document.documentElement.dataset.motionReady;
-  delete document.documentElement.dataset.back;
-  delete document.documentElement.dataset.nav;
   document.body.innerHTML = "";
 }

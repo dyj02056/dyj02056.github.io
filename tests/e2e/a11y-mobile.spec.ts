@@ -104,7 +104,7 @@ test.describe("메인 키보드·움직임 끄기", () => {
   test("Tab으로 // 01 버튼에 도달해 Enter로 열린다", async ({ page }) => {
     await page.goto("/");
     const btn = page.getByRole("button", { name: /\/\/ 01 / });
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 80; i++) {
       await page.keyboard.press("Tab");
       if (await btn.evaluate((el) => el === document.activeElement)) break;
     }

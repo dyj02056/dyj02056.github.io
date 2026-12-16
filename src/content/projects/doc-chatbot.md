@@ -6,6 +6,8 @@ period: "2026.09.16 – 09.19"
 team: "개인"
 role: "개인 개발"
 tags: ["FastAPI", "Ollama(Kanana-2-3B)", "bge-m3", "LangChain", "ChromaDB", "Streamlit"]
+icon: "doc"
+category: ["ai"]
 highlight: "문서 유출 0 · API 비용 0원"
 stamp: "LOCAL"
 links:

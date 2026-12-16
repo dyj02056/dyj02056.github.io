@@ -6,6 +6,8 @@ period: "2026.10.05 – 2026.10.08"
 team: "개인"
 role: "개인 개발"
 tags: ["Python", "FastAPI", "Ollama", "QLoRA(Unsloth)", "SQLite", "React·Vite", "Docker Compose", "pytest"]
+icon: "sql"
+category: ["ai"]
 highlight: "Spider 61.8% → 73.4%"
 stamp: "+11.6%p"
 links:

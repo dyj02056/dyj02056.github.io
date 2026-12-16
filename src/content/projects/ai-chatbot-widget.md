@@ -6,6 +6,8 @@ period: "2026.08.20 – 08.23"
 team: "개인"
 role: "개인 개발"
 tags: ["FastAPI", "Gemini API", "SSE", "순수 JS", "Playwright"]
+icon: "chat"
+category: ["ai"]
 highlight: "<script> 한 줄 삽입"
 stamp: "E2E OK"
 links:

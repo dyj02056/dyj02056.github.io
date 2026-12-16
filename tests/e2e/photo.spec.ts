@@ -115,44 +115,11 @@ test.describe("사진", () => {
     });
   }
 
-  test("메인 메모지 사진: Picture, 확대 버튼 없음(링크 안), 전환 이름 유지", async ({ page }) => {
+  test("메인에는 사진 대신 앱 아이콘(SVG)만, 확대 버튼 없음", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".card picture")).toHaveCount(7);
-    await expect(page.locator(".card .photo-zoom")).toHaveCount(0);
-    const names = await page
-      .locator(".card .shot-slot")
-      .evaluateAll((els) => els.map((e) => getComputedStyle(e).viewTransitionName));
-    expect(names).toEqual(slugs.map((s) => `shot-${s}`));
-  });
-
-  test("상세 대표 사진 전환 이름 유지", async ({ page }) => {
-    await page.goto("/projects/wifi-traffic/");
-    const name = await page.locator(".shot-slot").evaluate((e) => getComputedStyle(e).viewTransitionName);
-    expect(name).toBe("shot-wifi-traffic");
-  });
-
-  test("제목은 전환 이름이 없다(글자를 늘려 잇지 않음)", async ({ page }) => {
-    await page.goto("/");
-    const cardNames = await page.locator(".card-title").evaluateAll((els) => els.map((e) => getComputedStyle(e).viewTransitionName));
-    expect(new Set(cardNames)).toEqual(new Set(["none"]));
-    await page.goto("/projects/wifi-traffic/");
-    expect(await page.locator(".detail-title").evaluate((e) => getComputedStyle(e).viewTransitionName)).toBe("none");
-  });
-
-  test("메모지 → 상세: 머리 부분이 1초 안에 차례로 다 보인다", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForSelector('html[data-motion-ready="1"]');
-    const link = page.locator('a.card[href="/projects/login-watchdog/"]');
-    await link.scrollIntoViewIfNeeded();
-    await expect.poll(() => link.evaluate((el) => +getComputedStyle(el).opacity)).toBeGreaterThan(0.9);
-    await link.click();
-    await page.waitForURL("**/projects/login-watchdog/");
-    const sel = [".back", ".detail-title", ".detail-meta", ".detail-sub", ".tags"];
-    for (const s of sel) {
-      await expect
-        .poll(() => page.locator(s).first().evaluate((el) => +getComputedStyle(el).opacity), { timeout: 1000 })
-        .toBeGreaterThan(0.99);
-    }
+    await expect(page.locator("a.app svg")).toHaveCount(7);
+    await expect(page.locator("main picture")).toHaveCount(0);
+    await expect(page.locator("main .photo-zoom")).toHaveCount(0);
   });
 
   test("사이트 전체(메인+상세 7장)의 고유 이미지 원본 ≥ 18 (스크린샷 11 + 구조도 7)", async ({ page }) => {

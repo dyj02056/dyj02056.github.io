@@ -1,0 +1,29 @@
+---
+/**
+ * 바탕화면의 앱 아이콘. 진짜 링크(/projects/<slug>/)라서 JS가 없어도 상세 창 페이지로 간다.
+ * JS가 있으면 src/lib/window.ts가 [data-window-open] 클릭을 가로채 같은 페이지에서 창을 연다.
+ */
+import type { CollectionEntry } from "astro:content";
+import ProjectIcon from "./ProjectIcon.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const short = d.title.split(/ — | · /)[0];
+---
+
+<a
+  href={`/projects/${project.id}/`}
+  class="app"
+  data-window-open={project.id}
+  data-title={d.title}
+  data-cat={d.category.join(" ")}
+  data-reveal
+>
+  <ProjectIcon name={d.icon} />
+  <span class="app-name">{short}</span>
+  <span class="app-hl">{d.highlight}</span>
+</a>

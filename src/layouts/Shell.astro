@@ -1,0 +1,30 @@
+---
+import Base from "./Base.astro";
+import MotionToggle from "../components/MotionToggle.astro";
+import { profile } from "../data/resume";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <div class="topbar-inner glass">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">정</span>
+        <span class="brand-name">{profile.name}</span>
+        <span class="brand-role">AI·보안 신입 개발자</span>
+      </a>
+      <MotionToggle />
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <slot />
+  </main>
+  <slot name="after" />
+</Base>

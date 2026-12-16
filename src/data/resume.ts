@@ -25,16 +25,19 @@ export type StudyNote = { title: string; href: string; desc: string };
 export const profile: {
   name: string;
   tagline: string;
-  marginNote: string;
+  headline: [string, string, string];
+  comment: string;
   intro: string;
   email: string;
   github: string;
 } = {
   name: "정성원",
   tagline: "신입 개발자",
-  marginNote: "막히면 돌아가더라도, 해결하는 쪽으로.",
+  // 첫 줄 / 강조 / 나머지: "막히면 돌아가더라도," + "반드시 해결하는" + " 신입 개발자"
+  headline: ["막히면 돌아가더라도,", "반드시 해결하는", " 신입 개발자"],
+  comment: "AI·보안 프로젝트 7개를 두 달 반 동안 만들고, 검증합니다.",
   intro:
-    "AI와 보안 문제를 해결하는 신입 개발자 정성원의 포트폴리오입니다. 프로젝트 7개의 구조, 결과, 트러블슈팅을 정리했습니다.",
+    "막히면 돌아가더라도, 반드시 해결하는 신입 개발자 정성원의 포트폴리오입니다. AI·보안 프로젝트 7개를 두 달 반 동안 만들고, 검증했습니다.",
   email: "dyj02056@gmail.com",
   github: "https://github.com/dyj02056",
 };

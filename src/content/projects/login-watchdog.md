@@ -6,6 +6,8 @@ period: "2026.09.01 – 2026.10.29(공식 종료)"
 team: "4인 팀"
 role: "조장"
 tags: ["Flask", "Supabase(PostgreSQL)", "Next.js·TypeScript", "ECharts", "Groq API", "Docker Compose", "nginx·Suricata", "Chrome 확장(MV3)", "GitHub Actions", "Vercel", "pytest"]
+icon: "radar"
+category: ["security"]
 highlight: "차단 중앙값 2.7초"
 stamp: "PASS 1,492"
 links:

@@ -11,8 +11,9 @@ const { items } = Astro.props;
     {
       items.map((it) => (
         <li>
-          <a href={`#${it.id}`} title={`${it.num} ${it.label}`} data-toc={it.id}>
-            {it.num}
+          <a href={`#${it.id}`} data-toc={it.id}>
+            <span class="toc-dot" aria-hidden="true"></span>
+            <span class="toc-label">{it.label}</span>
           </a>
         </li>
       ))

@@ -1,0 +1,99 @@
+---
+/**
+ * 프로젝트 창의 내용. 상세 페이지(/projects/<slug>/)에서 그려지고,
+ * 메인에서 창을 열 때는 window.ts가 그 페이지의 [data-window-body]를 가져와 같은 내용을 넣는다.
+ *
+ * 순서는 문제(WHY) → 해결(STRUCTURE·FEATURES) → 근거(RESULT) → … 이고, 마크다운 본문을
+ * STRUCTURE·RESULT 제목 바로 뒤에서 잘라 구조도와 수치 막대를 끼운다(DOM 순서 = 읽는 순서).
+ * set:html은 저장소의 마크다운 본문에만 쓰고, frontmatter 문자열은 항상 {}로 넣는다(이스케이프).
+ */
+import type { CollectionEntry } from "astro:content";
+import MetricBar from "./MetricBar.astro";
+import Photo from "./Photo.astro";
+import Gallery from "./Gallery.astro";
+import { splitAfterHeadings } from "../lib/sections";
+import { labelHeadings } from "../lib/headings";
+
+type Entry = CollectionEntry<"projects">;
+
+interface Props {
+  entry: Entry;
+  next: Entry;
+}
+
+const { entry, next } = Astro.props;
+const d = entry.data;
+const hero = d.shots[0];
+const meta = [d.period, d.team, d.role, d.version].filter(Boolean).join(" · ");
+const github = d.links.find((l) => l.href.startsWith("https://github.com/"));
+const live = d.links.filter((l) => l !== github);
+
+const [beforeStructure, beforeResult, afterResult] = splitAfterHeadings(labelHeadings(entry.rendered?.html ?? ""), [
+  "structure",
+  "result",
+]);
+---
+
+<div class="project" data-slug={entry.id}>
+  <header class="project-head">
+    <h1 class="project-title" id="project-title">{d.title}</h1>
+    <p class="project-meta">{meta}</p>
+    <p class="project-sub">{d.subtitle}</p>
+    <ul class="tags" aria-label="기술">
+      {d.tags.map((t) => <li>{t}</li>)}
+    </ul>
+  </header>
+
+  <Photo
+    class="photo--hero"
+    src={hero.src}
+    alt={hero.caption}
+    caption={hero.caption}
+    widths={[480, 960, 1600]}
+    sizes="(max-width: 1000px) 92vw, 860px"
+    eager
+    reveal={false}
+    zoomable
+  />
+
+  <article class="prose">
+    <Fragment set:html={beforeStructure} />
+    <Photo
+      class="structure"
+      src={d.structure}
+      alt={d.structureAlt}
+      widths={[800, 1600]}
+      sizes="(max-width: 1000px) 92vw, 860px"
+      zoomable
+    />
+    <Fragment set:html={beforeResult} />
+    <ul class="metrics" aria-label="결과 수치">
+      {d.metrics.map((m) => <MetricBar {...m} />)}
+    </ul>
+    <Fragment set:html={afterResult} />
+  </article>
+
+  {/* 대표 사진(shots[0])은 위에 크게 있으므로 갤러리는 나머지만. 없으면 섹션째 생략. */}
+  <Gallery shots={d.shots.slice(1)} />
+
+  <nav class="cta-bar" aria-label="이 프로젝트에서 이어 보기">
+    {
+      github && (
+        <a class="btn btn--primary" href={github.href} rel="noopener">
+          코드 보기 <span class="btn-sub">GitHub</span>
+        </a>
+      )
+    }
+    {
+      live.map((l) => (
+        <a class="btn" href={l.href} rel="noopener">
+          {l.label} 열기
+        </a>
+      ))
+    }
+    <a class="btn btn--next" href={`/projects/${next.id}/`} data-window-next={next.id} data-title={next.data.title}>
+      다음 프로젝트 <span aria-hidden="true">→</span>
+      <span class="btn-sub">{next.data.title}</span>
+    </a>
+  </nav>
+</div>

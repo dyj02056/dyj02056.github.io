@@ -3,7 +3,7 @@
  * .photo-zoom 클릭 → 누른 버튼 기억 → img src(data-full)/alt 설정 → dialog.showModal() → 닫기 버튼에 포커스.
  * 닫기 버튼 | Esc(dialog 기본 동작) | 배경(dialog 자신) 클릭 → close() → 'close' 이벤트에서 누른 버튼으로 포커스 복귀.
  * 열린 동안 페이지 스크롤 잠금, 닫으면 src 비움(재열기 시 이전 사진 깜빡임 방지), dialog 접근 이름=사진 alt.
- * 해제(페이지 이탈, astro:before-swap)하면 열린 창을 닫는다.
+ * 해제하면 열린 창을 닫는다.
  */
 export function initLightbox(root: ParentNode = document): () => void {
   const dialog = root.querySelector<HTMLDialogElement>("#lightbox");

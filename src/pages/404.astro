@@ -1,13 +1,13 @@
 ---
-import Sheet from "../layouts/Sheet.astro";
+import Shell from "../layouts/Shell.astro";
 ---
 
-<Sheet title="404 — 정성원 원고" description="없는 페이지입니다." left="~/404" right="draft v4.5">
-  <div class="missing">
-    <p class="cmd"><span class="p">$</span> cat page</p>
-    <p class="err">cat: page: No such file or directory</p>
-    <h1 class="detail-title">이 원고는 없습니다</h1>
-    <p>주소가 바뀌었거나 아직 쓰지 않은 원고입니다.</p>
-    <p><a class="back" href="/">← 원고로 돌아가기</a></p>
-  </div>
-</Sheet>
+<Shell title="404 — 정성원 포트폴리오" description="없는 페이지입니다.">
+  <section class="missing glass">
+    <p class="mono hero-cmd"><span class="prompt">$</span> open page.app</p>
+    <p class="mono err">open: page.app: No such file or directory</p>
+    <h1 class="missing-title">이 창은 없습니다</h1>
+    <p>주소가 바뀌었거나 아직 만들지 않은 페이지입니다.</p>
+    <p><a class="btn btn--primary" href="/">← 바탕화면으로 돌아가기</a></p>
+  </section>
+</Shell>

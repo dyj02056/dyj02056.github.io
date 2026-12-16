@@ -7,6 +7,8 @@ team: "개인"
 role: "개인 개발"
 version: "v1.7.0"
 tags: ["Chrome MV3", "TypeScript", "React/Preact", "FastAPI", "Vitest", "Astro"]
+icon: "shield"
+category: ["ai", "security"]
 highlight: "테스트 vitest 964개 통과"
 stamp: "DOM 65/65"
 links:

@@ -1,7 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-const hasDetailPages = true;
-
 test.describe("움직임 엔진", () => {
   test("섹션 클릭 → 열림·본문 보임, Space로 닫힘", async ({ page }) => {
     await page.goto("/");
@@ -26,7 +24,7 @@ test.describe("움직임 엔진", () => {
     await expect(b).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("이미지·글꼴이 6초 늦어도(load 지연) 3초 안에 소개·메모지가 보인다", async ({ page }) => {
+  test("이미지·글꼴이 6초 늦어도(load 지연) 3초 안에 헤드라인·아이콘이 보인다", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.route(/\.(webp|png|jpe?g|avif|svg|woff2?)(\?.*)?$/, async (r) => {
       await new Promise((res) => setTimeout(res, 6000));
@@ -34,11 +32,11 @@ test.describe("움직임 엔진", () => {
     });
     const t0 = Date.now();
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    const intro = page.locator(".fold.rise").first();
+    const intro = page.locator(".hl-line").first();
     await expect
       .poll(() => intro.evaluate((el) => parseFloat(getComputedStyle(el).opacity)), { timeout: 3000 })
       .toBeGreaterThan(0.9);
-    const card = page.locator(".card").first();
+    const card = page.locator("a.app").first();
     await card.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect
       .poll(() => card.evaluate((el) => parseFloat(getComputedStyle(el).opacity)), { timeout: 3000 })
@@ -47,25 +45,23 @@ test.describe("움직임 엔진", () => {
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
   });
 
-  test("reduced-motion: 로드 직후 h1 정성원 + .mark is-on", async ({ page }) => {
+  test("reduced-motion: 로드 직후 헤드라인·주석·강조가 최종 상태", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
-    await expect(page.locator("#name")).toHaveText("정성원", { timeout: 500 });
-    await expect(page.locator("#cmd")).toHaveText("whoami", { timeout: 500 });
-    const marks = page.locator(".mark");
-    expect(await marks.count()).toBeGreaterThan(0);
-    for (const m of await marks.all()) await expect(m).toHaveClass(/\bis-on\b/);
+    await expect(page.locator("#typed")).toHaveText("AI·보안 프로젝트 7개를 두 달 반 동안 만들고, 검증합니다.", { timeout: 500 });
+    await expect(page.locator("#typed")).toBeVisible();
+    for (const m of await page.locator(".hero [data-reveal]").all()) await expect(m).toHaveClass(/\bis-on\b/);
   });
 
-  test("움직임 켜짐: 타자가 끝나면 이름과 형광펜·메모가 켜진다", async ({ page }) => {
+  test("움직임 켜짐: 헤드라인 → 주석 타자 → CTA 순서로 켜진다", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
-    await expect(page.getByRole("heading", { level: 1, name: "정성원" })).toBeVisible();
-    await expect(page.locator("#name")).toHaveText("정성원");
-    await expect(page.locator(".hero .mark")).toHaveClass(/\bis-on\b/, { timeout: 8000 });
-    await expect(page.locator(".hero .note")).toHaveClass(/\bis-on\b/, { timeout: 8000 });
+    await expect(page.locator(".hero .mark")).toHaveClass(/\bis-on\b/, { timeout: 3000 });
+    await expect(page.locator("#typed")).toHaveAttribute("data-state", "done", { timeout: 8000 });
+    await expect(page.locator("#typed")).toHaveText("AI·보안 프로젝트 7개를 두 달 반 동안 만들고, 검증합니다.");
+    await expect(page.locator(".hero .cta")).toHaveClass(/\bis-on\b/);
     await expect(page.locator("html")).toHaveAttribute("data-motion-ready", "1");
   });
 
@@ -80,20 +76,20 @@ test.describe("움직임 엔진", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
     await expect(page.locator("[data-motion-toggle]")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#name")).toHaveText("정성원");
+    await expect(page.locator("#typed")).toHaveAttribute("data-state", "done");
   });
 
-  test("메모지는 스크롤해 들어오면 보인다(opacity > 0.9)", async ({ page }) => {
+  test("앱 아이콘은 스크롤해 들어오면 보인다(opacity > 0.9)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const card = page.locator(".card").first();
+    const card = page.locator("a.app").first();
     await card.scrollIntoViewIfNeeded();
     await expect
       .poll(() => card.evaluate((el) => parseFloat(getComputedStyle(el).opacity)), { timeout: 4000 })
       .toBeGreaterThan(0.9);
   });
 
-  test("fail-safe: 모듈 스크립트가 막혀도 2.5초 뒤 메모지가 보인다", async ({ page }) => {
+  test("fail-safe: 모듈 스크립트가 막혀도 2.5초 뒤 아이콘·주석이 보인다", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.route(/\/_astro\/.*\.js(\?.*)?$/, (r) => r.abort());
     await page.goto("/");
@@ -104,39 +100,38 @@ test.describe("움직임 엔진", () => {
     await expect(page.getByText("이중 전공을 접고 하나에 집중하다").first()).toBeVisible();
     const q1 = page.locator("#self-introduction .fold--sub").first();
     expect(await q1.locator(".fold-body").evaluate((el) => (el as HTMLElement).offsetHeight)).toBeGreaterThan(20);
-    const card = page.locator(".card").first();
+    const card = page.locator("a.app").first();
     await card.scrollIntoViewIfNeeded();
     await expect
       .poll(() => card.evaluate((el) => parseFloat(getComputedStyle(el).opacity)), { timeout: 2000 })
       .toBeGreaterThan(0.9);
-    await expect(page.locator("#name")).toHaveText("정성원");
+    await expect(page.locator("#typed")).toBeVisible();
   });
 
-  test.describe("상세 페이지 왕복", () => {
-    test.fixme(!hasDetailPages, "Task 6에서 상세 페이지가 생기면 실행");
-
-    test("끄기 → 상세 이동 → 여전히 data-motion=off", async ({ page }) => {
-      await page.goto("/");
+  test.describe("창 왕복", () => {
+    test("끄기 → 창 페이지로 이동 → 여전히 data-motion=off", async ({ page }) => {
+      await page.goto("/projects/login-watchdog/");
       await page.locator("[data-motion-toggle]").click();
-      await page.locator("a.card").first().click();
-      await expect(page).toHaveURL(/\/projects\/[^/]+\/$/);
+      await page.locator(".cta-bar [data-window-next]").click();
+      await expect(page).toHaveURL(/\/projects\/wifi-traffic\/$/);
       await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
     });
 
-    test("메인↔상세 3회 왕복 후 토글 1회 클릭에 aria-pressed가 정확히 1번 반전", async ({ page }) => {
+    test("창을 3번 열고 닫은 뒤 토글 1회 클릭에 aria-pressed가 정확히 1번 반전", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("data-motion-ready", "1");
       for (let i = 0; i < 3; i++) {
-        await page.locator("a.card").first().click();
+        await page.locator("a.app").first().click();
         await expect(page).toHaveURL(/\/projects\/[^/]+\/$/);
         await page.goBack();
         await expect(page).toHaveURL(/\/$/);
+        await expect(page.locator("#app-window")).toBeHidden();
       }
       const t = page.locator("[data-motion-toggle]");
       const before = await t.getAttribute("aria-pressed");
       await t.click();
       await expect(t).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
-      // 섹션 토글도 여전히 붙어 있다(Review Focus 2)
       const b = page.getByRole("button", { name: /\/\/ 01 / });
       await b.click();
       await expect(b).toHaveAttribute("aria-expanded", "true");

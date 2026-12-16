@@ -14,6 +14,8 @@ const projects = defineCollection({
       role: z.string(),
       version: z.string().optional(),
       tags: z.array(z.string()),
+      icon: z.enum(["shield", "radar", "wifi", "grid", "sql", "chat", "doc"]),
+      category: z.array(z.enum(["ai", "security"])).min(1),
       highlight: z.string(),
       stamp: z.string(),
       links: z.array(z.object({ label: z.string(), href: z.string() })),

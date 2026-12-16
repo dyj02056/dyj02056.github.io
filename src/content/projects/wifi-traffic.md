@@ -6,6 +6,8 @@ period: "2026.10.20 – 2026.10.21(발표 22일)"
 team: "해커톤 2인 팀"
 role: "백엔드·데이터"
 tags: ["Python", "FastAPI", "Neon(PostgreSQL·PostGIS)", "GitHub Actions", "Next.js", "카카오맵", "Vercel", "pytest"]
+icon: "wifi"
+category: ["security"]
 highlight: "전국 94,166행 채점"
 stamp: "DEPLOYED"
 links:

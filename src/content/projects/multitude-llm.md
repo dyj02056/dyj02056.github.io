@@ -7,6 +7,8 @@ team: "개인"
 role: "개인 개발"
 version: "v0.18.0"
 tags: ["Electron", "Chrome 확장(MV3)", "JavaScript", "node:test", "GitHub Actions"]
+icon: "grid"
+category: ["ai"]
 highlight: "16일, 커밋 72개"
 stamp: "v0.18.0"
 links:

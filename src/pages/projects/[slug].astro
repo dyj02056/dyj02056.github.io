@@ -1,12 +1,12 @@
 ---
+/*
+ * 프로젝트 창을 주소로 바로 열었을 때의 페이지. 하늘 배경 위에 같은 창이 열린 상태로 보인다.
+ * 메인에서 아이콘을 누르면 window.ts가 이 페이지의 [data-window-body]만 가져와 메인의 창 안에 넣는다.
+ */
 import type { GetStaticPaths } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
-import Sheet from "../../layouts/Sheet.astro";
-import MetricBar from "../../components/MetricBar.astro";
-import Photo from "../../components/Photo.astro";
-import Gallery from "../../components/Gallery.astro";
-import MotionToggle from "../../components/MotionToggle.astro";
-import { splitAfterHeadings } from "../../lib/sections";
+import Shell from "../../layouts/Shell.astro";
+import ProjectBody from "../../components/ProjectBody.astro";
 
 type Entry = CollectionEntry<"projects">;
 
@@ -14,125 +14,30 @@ export const getStaticPaths = (async () => {
   const all = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
   return all.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry, prev: all[i - 1], next: all[i + 1], total: all.length },
+    props: { entry, next: all[(i + 1) % all.length] },
   }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   entry: Entry;
-  prev?: Entry;
-  next?: Entry;
-  total: number;
+  next: Entry;
 }
 
-const { entry, prev, next, total } = Astro.props;
-const slug = entry.id;
+const { entry, next } = Astro.props;
 const d = entry.data;
-const pad = (n: number) => String(n).padStart(2, "0");
-const hero = d.shots[0];
-const meta = [d.period, d.team, d.role, d.version].filter(Boolean).join(" · ");
-
-/*
- * 본문은 마크다운 파이프라인이 만든 HTML(<Content />가 내보내는 것과 같은 entry.rendered.html)을
- * STRUCTURE·RESULT 제목 바로 뒤에서 잘라, 그 사이에 구조도와 수치 막대를 끼운다.
- * 이렇게 해야 DOM 순서 = 읽는 순서(스크린리더·탭 순서)가 된다. CSS order로 옮기면 둘이 어긋난다.
- * set:html은 저장소의 마크다운 본문에만 쓰고, frontmatter 문자열은 항상 {}로 넣는다(이스케이프).
- */
-const [beforeStructure, beforeResult, afterResult] = splitAfterHeadings(entry.rendered?.html ?? "", [
-  "structure",
-  "result",
-]);
 ---
 
-<Sheet
-  title={`${d.title} — 정성원 원고`}
-  description={d.subtitle}
-  left={`~/projects/${slug}.md`}
-  right={`${pad(d.order)} / ${pad(total)}`}
->
-  <a class="back" href="/#projects">← 원고로 돌아가기</a>
-
-  <header class="detail-head">
-    <h1 class="detail-title">{d.title}</h1>
-    <p class="detail-meta">{meta}</p>
-    <p class="detail-sub">{d.subtitle}</p>
-    <ul class="tags" aria-label="기술">
-      {d.tags.map((t) => <li>{t}</li>)}
-    </ul>
-  </header>
-
-  <div class="shot-slot" transition:name={`shot-${slug}`}>
-    <Photo
-      class="photo--hero"
-      src={hero.src}
-      alt={hero.caption}
-      caption={hero.caption}
-      widths={[480, 960, 1600]}
-      sizes="(max-width: 1000px) 92vw, 820px"
-      eager
-      reveal={false}
-      zoomable
-    />
-  </div>
-
-  <article class="prose">
-    <Fragment set:html={beforeStructure} />
-    <Photo
-      class="structure"
-      src={d.structure}
-      alt={d.structureAlt}
-      widths={[800, 1600]}
-      sizes="(max-width: 1000px) 92vw, 820px"
-      zoomable
-    />
-    <Fragment set:html={beforeResult} />
-    <ul class="metrics" aria-label="결과 수치">
-      {d.metrics.map((m) => <MetricBar {...m} />)}
-    </ul>
-    <Fragment set:html={afterResult} />
+<Shell title={`${d.title} — 정성원 포트폴리오`} description={d.subtitle}>
+  <article class="window window--page" aria-labelledby="project-title">
+    <div class="titlebar">
+      <a class="dot dot--close" href="/#projects" aria-label="창 닫고 바탕화면으로 돌아가기"></a>
+      <span class="dot dot--min" aria-hidden="true"></span>
+      <span class="dot dot--max" aria-hidden="true"></span>
+      <p class="win-title mono">{entry.id}.app</p>
+    </div>
+    <div class="window-body" data-window-body>
+      <ProjectBody entry={entry} next={next} />
+    </div>
   </article>
-
-  {/* 대표 사진(shots[0])은 위에 크게 있고 확대도 되므로 갤러리는 나머지만. 없으면 섹션째 생략. */}
-  <Gallery shots={d.shots.slice(1)} />
-
-  <section class="links" aria-labelledby="links-title">
-    <h2 id="links-title">링크</h2>
-    <ul>
-      {
-        d.links.map((l) => (
-          <li>
-            <span class="link-label">{l.label}</span>
-            <a href={l.href} rel="noopener">
-              {l.href.replace(/^https?:\/\//, "")}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <nav class="pager" aria-label="다른 원고">
-    {
-      prev ? (
-        <a class="pager-prev" href={`/projects/${prev.id}/`}>
-          <span class="pager-dir">← 이전 원고</span>
-          <span class="pager-title">{prev.data.title}</span>
-        </a>
-      ) : (
-        <span />
-      )
-    }
-    {
-      next && (
-        <a class="pager-next" href={`/projects/${next.id}/`}>
-          <span class="pager-dir">다음 원고 →</span>
-          <span class="pager-title">{next.data.title}</span>
-        </a>
-      )
-    }
-  </nav>
-
-  <div class="rail" slot="aside">
-    <MotionToggle />
-  </div>
-</Sheet>
+  <p class="back-row"><a class="back" href="/#projects">← 바탕화면으로 돌아가기</a></p>
+</Shell>
